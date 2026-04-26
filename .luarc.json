@@ -1,0 +1,17 @@
+{
+  "Lua.workspace.library": [
+    "${addons}/garrysmod/module/library",
+    "../atomic-framework",
+    "../lib-meadows-orm",
+    "../lib-meadows-ui",
+    "../lib-cami",
+    "../system-libtimer"
+  ],
+  "Lua.runtime.version": "LuaJIT",
+  "Lua.runtime.nonstandardSymbol": [
+    "continue"
+  ],
+  "diagnostics.globals": [
+    "mysqloo"
+  ]
+}

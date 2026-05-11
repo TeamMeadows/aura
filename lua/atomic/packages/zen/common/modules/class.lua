@@ -17,9 +17,9 @@ end
 
 ---@generic T: Zen.Module
 ---@param self T
----@param eventHandler fun(module: T, ...): any
-function Module:listen(eventHandler, eventName)
-  package.module:listen(self, eventName, eventHandler)
+---@param listener fun(module: T, ...): any
+function Module:listen(listener, eventName)
+  package.module:listen(self, eventName, listener)
 end
 
 ---@param eventName string

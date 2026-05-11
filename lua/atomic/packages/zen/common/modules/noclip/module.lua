@@ -11,11 +11,15 @@ function NoclipModule.execute(executor, args)
   target:SetMoveType(target:GetMoveType() == MOVETYPE_NOCLIP and MOVETYPE_WALK or MOVETYPE_NOCLIP)
 end
 
----@param player Player
-NoclipModule:listen(function(_, player)
-  return
-end, "PlayerNoClip")
-
-NoclipModule:command("noclip")
+local command = NoclipModule:command("noclip")
   :argument("target", "player", true)
   :onExecute(NoclipModule.execute)
+
+local permission = command:getPermission()
+
+local group = package.group
+local playerHasAccess = group.playerHasAccess
+---@param player Player
+NoclipModule:listen(function(_, player)
+  return playerHasAccess(group, player, permission)
+end, "PlayerNoClip")

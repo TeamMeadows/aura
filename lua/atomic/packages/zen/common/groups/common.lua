@@ -1,9 +1,5 @@
 ---@class Zen: Atomic.Package
 local package = current()
-package.group = {
-  ---@private
-  _storage = {}
-}
 
 local CAMI = package:getDependency("io.glua.cami")
 ---@cast CAMI CAMI
@@ -14,6 +10,7 @@ local LibTimer = package:getDependency("team.meadows.libtimer")
 ---@type Zen.Group
 local Group = package:getClass("Group")
 
+---@private
 function package.group:load()
   if (self:isLoading()) then
     return
@@ -48,11 +45,12 @@ end
 function package.group:register(group, notifyCami)
   local name = group:getName()
   self._storage[name] = group
+  self._storageMap[group:getId()] = name
 
   if (notifyCami ~= false) then
     CAMI:registerUsergroup({
       Name = name,
-      Inherits = group:getInherits(),
+      Inherits = self:getNameById(group:getInherits()) or "user",
       CAMI_Source = "Zen"
     })
   end
@@ -79,12 +77,25 @@ function package.group:get(name)
   return self._storage[name]
 end
 
+---@param id integer
+---@return Zen.Group?
+function package.group:getById(id)
+  local name = self._storageMap[id]
+  return name and self._storage[name] or nil
+end
+
+---@param id integer
+---@return string?
+function package.group:getNameById(id)
+  return self._storageMap[id]
+end
+
 ---@param player Player
 ---@param usergroup string
----@param expireAt? Atomic.Time.NaiveDateTime
----@param isInitial? boolean @Default = false
+---@param expiresAt? Atomic.Time.NaiveDateTime
+---@param isInitial? boolean @Default = false (is this method called from PlayerInitialSpawn hook)
 ---@return boolean
-function package.group:setUsergroup(player, usergroup, expireAt, isInitial)
+function package.group:setUsergroup(player, usergroup, expiresAt, isInitial)
   local old = player:GetUserGroup()
 
   local group = self:get(usergroup)
@@ -100,41 +111,84 @@ function package.group:setUsergroup(player, usergroup, expireAt, isInitial)
   if (not isInitial) then
     CAMI:signalUserGroupChanged(player, old, usergroup, "Zen")
 
-    local user = package.users:get(player:getZenUserId())
+    local zenUserId = player:getZenUserId()
+    local user = package.users:get(zenUserId)
 
-    if (not user) then
-      -- fatal
-      package.logger:err("user `%s` not found", player:SteamID())
-      return false
+    if (user) then
+      user:setGroupId(group:getId())
+
+      if (expiresAt) then
+        user:setExpiresAt(expiresAt)
+      end
+    elseif (zenUserId ~= 0) then
+      package.logger:err("user `%s` (zenUserId %s) not found", player:SteamID(), zenUserId)
     end
-
-    user:setGroup(usergroup)
-    user:setExpireAt(expireAt)
   end
 
-  -- todo use LibTimer for expireAt
+  -- todo use PlayerTimerAPI for expireAt
 
-  player:SetUserGroup(usergroup)
+  player:SetUserGroupInternal(usergroup)
 
   return true
+end
+
+---@param player Player
+---@param permission? string
+---@return boolean
+function package.group:playerHasAccess(player, permission)
+  if (not permission) then
+    return true
+  end
+
+  local groupName = player:GetUserGroup()
+  local groupTable = self:get(groupName)
+
+  if (not groupTable) then
+    return false
+  end
+
+  return groupTable:hasPermission(permission)
+end
+
+--
+---@class Player
+local Player = FindMetaTable("Player")
+
+if (not Player.SetUserGroupInternal) then
+  Player.SetUserGroupInternal = Player.SetUserGroup
+end
+
+---@param usergroup string
+---@diagnostic disable-next-line
+function Player:SetUserGroup(usergroup)
+  package.group:setUsergroup(self, usergroup)
 end
 
 -- other logic
 -- should be after methods/functions define
 
 do
-  local ids = { user = 1, admin = 5, superadmin = math.huge }
+  -- negative ids for avoid collisions in database
+  local groups = { -- id, permissions
+    user = { 0, {} },
+    admin = { -1, {}, 100 }, -- todo why 100?
+    superadmin = { -2, {"*"}, math.huge }
+  }
 
   for name, usergroup in pairs(CAMI:getUsergroups()) do
-    local id = ids[name]
+    local defaultGroup = groups[name]
+    local id = defaultGroup[1]
+    local permissions = defaultGroup[2]
+    local weight = defaultGroup[3]
+
     local group = new(Group, {
       id = id,
       name = name,
       inherits = usergroup.Inherits,
-      weight = id,
+      permissions = permissions,
+      weight = weight or id,
       default = true
     })
-    print(group, group.getName)
 
     package.group:register(group, false) -- not notify cami because its we literally take these usergroups from it
   end
@@ -144,5 +198,10 @@ end
 ---@param user Zen.User
 package:listen(function(self, player, user)
   player:setZenUserId(user:getId())
-  self.group:setUsergroup(player, user:getGroup(), user:getExpireAt(), true)
+
+  local groupName = self.group:getNameById(user:getGroupId())
+
+  if (groupName) then
+    self.group:setUsergroup(player, groupName, user:getExpiresAt(), true)
+  end
 end, "Zen.OnUserLoaded")

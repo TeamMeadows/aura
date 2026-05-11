@@ -1,19 +1,21 @@
 ---@class Zen: Atomic.Package
 local package = current()
 ---@private
-package.users = {}
+package.users = package.users or {}
 
 local MeadowsORM = package:getDependency("team.meadows.orm")
 ---@cast MeadowsORM MeadowsORM
 
+local NOT_NULL = MeadowsORM.NOT_NULL
+local UNIQUE = MeadowsORM.UNIQUE
+
+---@type MeadowsORM.TableInterface<Zen.User>
 package.users.database = MeadowsORM:create("zen_users")
   :id()
-  :column("steamid", "tinytext", {"not null", "unique"})
-  :column("nickname", "tinytext", {"not null"}) -- todo implement
-  :column("avatar_url", "mediumtext", {"not null"}) -- todo implement
-  :column("group", "tinytext", {"not null"}, "user")
-  :column("expire_at", "datetime")
-  :relation(package.group.database, "name", "group")
+  :column("steam_id", "varchar(32)", NOT_NULL + UNIQUE)
+  :column("nickname", "tinytext", NOT_NULL) -- todo implementation
+  :column("group_id", "int", NOT_NULL, "0")
+  :column("expires_at", "datetime")
   :createdAt()
   :updatedAt()
   :cache()
@@ -26,9 +28,15 @@ package.users.database = MeadowsORM:create("zen_users")
 ---@field getId fun(self): integer
 ---@field private setId fun(self, id: integer)
 ---@field getSteamId fun(self): string
----@field setSteamId fun(self, steamid64: string)
----@field getGroup fun(self): string
----@field setGroup fun(self, group: string)
----@field getExpireAt fun(self): Atomic.Time.NaiveDateTime?
----@field setExpireAt fun(self, group: Atomic.Time.NaiveDateTime?)
+---@field private setSteamId fun(self, steamid: string)
+---@field getNickname fun(self): string
+---@field private setNickname fun(self, nickname: string)
+---@field getGroupId fun(self): integer
+---@field setGroupId fun(self, group: integer)
+---@field getExpiresAt fun(self): Atomic.Time.NaiveDateTime?
+---@field setExpiresAt fun(self, group: Atomic.Time.NaiveDateTime?)
 local User = package.users.database:entity(package, "User")
+
+function User:setNicknameInternal(newNick)
+  self.nickname = newNick
+end

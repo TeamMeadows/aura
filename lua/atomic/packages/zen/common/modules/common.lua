@@ -6,6 +6,7 @@ local package = current()
 package.module = {}
 ---@type table<string, Zen.Module>
 package.module.storage = {}
+package.module._eventHooked = {}
 ---@type table<string, fun(self: Zen.Module, ...)[]>
 package.module.listeners = {}
 ---@type table<string, integer>
@@ -18,7 +19,7 @@ local Module = package:getClass("Module")
 function package.module:new(name)
   local module = new(Module, name)
 
-  self._storage[name] = module
+  self.storage[name] = module
 
   return module
 end
@@ -28,73 +29,90 @@ function package.module:get(name)
   return self.storage[name]
 end
 
----@private
---- Returns an ready to use iterator
---- Same thing as `ipairs(package.module.listeners)`
-function package.module.eventIter(eventName)
-  return ipairs(package.module.listeners[eventName] or {})
+---@param eventName string
+---@param module Zen.Module
+---@vararg any
+---@return any
+local function eventHandler(eventName, module, ...)
+  local event = package.module.listeners[eventName]
+
+  for _, listener in ipairs(event) do
+    local value = listener(module, ...)
+
+    if (value ~= nil) then
+      return value
+    end
+  end
 end
 
----@private
 ---@param module Zen.Module
 ---@param eventName string
 ---@return string
-function package.module:getEventKey(module, eventName)
+local function getListenerId(module, eventName)
   return module:getName() .. ":" .. eventName
 end
 
----@private
 ---@param module Zen.Module
 ---@param eventName string
----@param eventHandler function
----@return integer @index
-function package.module:setupEventListener(module, eventName, eventHandler)
-  local listeners = self.listeners[eventName]
+---@param listener fun(self: Zen.Module, ...)
+function package.module:listen(module, eventName, listener)
+  self.listeners[eventName] = self.listeners[eventName] or {}
 
-  if (not listeners) then
-    listeners = {}
-    self.listeners[eventName] = listeners
+  if (not self._eventHooked[eventName]) then
+    self._eventHooked[eventName] = true
 
     package:listen(function(_, ...)
-      for _, listener in self.eventIter(eventName) do
-        listener(module, ...)
-      end
+      return eventHandler(eventName, module, ...)
     end, eventName)
   end
 
-  local id = #listeners+1
+  local id = getListenerId(module, eventName)
 
-  listeners[id] = eventHandler
+  self.listenersMap = self.listenersMap or {}
 
-  return id
+  local list = self.listeners[eventName]
+  local index = #list + 1
+
+  list[index] = listener
+  self.listenersMap[id] = index
 end
 
-function package.module:removeEventListener(eventName)
-
-end
-
----@private
 ---@param module Zen.Module
----@param eventName Atomic.Package.Events | string
----@param eventHandler function
----@return string @id
-function package.module:listen(module, eventName, eventHandler)
-  local name = self:getEventKey(module, eventName)
-  local id = self:setupEventListener(module, eventName, eventHandler)
-
-  return name
-end
-
----@private
----@param module Zen.Module
----@param eventName Atomic.Package.Events | string
+---@param eventName string
 function package.module:unlisten(module, eventName)
-  local name = self:getEventKey(module, eventName)
-  local index = self.listenersMap[name]
+  local list = self.listeners[eventName]
+
+  if (not list) then
+    return
+  end
+
+  local id = getListenerId(module, eventName)
+  local index = self.listenersMap and self.listenersMap[id]
 
   if (not index) then
     return
   end
 
-  self:removeEventListener(eventName)
+  self.listenersMap[id] = nil
+
+  local lastIndex = #list
+  local lastListener = list[lastIndex]
+
+  list[index] = lastListener
+  list[lastIndex] = nil
+
+  if (lastListener and index ~= lastIndex) then
+    for k, v in pairs(self.listenersMap) do
+      if v == lastIndex then
+        self.listenersMap[k] = index
+        break
+      end
+    end
+  end
+
+  if (lastIndex == 1) then
+    self.listeners[eventName] = nil
+    self._eventHooked[eventName] = nil
+    package:unlisten(eventName)
+  end
 end

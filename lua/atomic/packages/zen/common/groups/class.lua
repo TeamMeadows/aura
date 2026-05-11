@@ -1,17 +1,27 @@
 ---@class Zen: Atomic.Package
 local package = current()
-package.group = package.group or {}
+package.group = package.group or {
+  ---@private
+  ---@type table<string, Zen.Group>
+  _storage = {},
+  ---@private
+  ---@type table<integer, string>
+  _storageMap = {}
+}
 
 local MeadowsORM = package:getDependency("team.meadows.orm")
 ---@cast MeadowsORM MeadowsORM
 
+local NOT_NULL = MeadowsORM.NOT_NULL
+local UNIQUE = MeadowsORM.UNIQUE
+
 package.group.database = MeadowsORM:create("zen_group")
   :id()
-  :column("default", "bool", {"not null"}, "false")
-  :column("name", "tinytext", {"unique", "not null"})
-  :column("permissions", "json", {"not null"}, "[]")
-  :column("weight", "int", {"not null"}, "0")
-  :column("inherits", "tinytext", {"not null"}, "user")
+  :column("name", "varchar(32)", NOT_NULL + UNIQUE)
+  :column("permissions", "json", NOT_NULL)
+  :column("weight", "int", NOT_NULL, "0")
+  :column("inherits", "int")
+  :relation("id", "inherits")
   :createdAt()
   :updatedAt()
   :build()
@@ -23,7 +33,7 @@ package.group.database = MeadowsORM:create("zen_group")
 ---@field private permissions string[]
 ---@field private permissionsMap table<string, true>
 ---@field private weight integer
----@field private inherits string
+---@field private inherits integer?
 ---@field getId fun(self): integer
 ---@field private setId fun(self, id: integer)
 ---@field getName fun(self): string
@@ -32,13 +42,15 @@ package.group.database = MeadowsORM:create("zen_group")
 ---@field setPermissions fun(self, permissions: string[])
 ---@field getWeight fun(self): integer
 ---@field setWeight fun(self, weight: integer)
----@field getInherits fun(self): string @Name
----@field setInherits fun(self, inherits: string)
+---@field getInherits fun(self): integer
+---@field setInherits fun(self, inherits: integer)
 local Group = package.group.database:entity(package, "Group")
 
 ---@param raw table
 function Group:init(raw)
   super(self, raw)
+
+  raw.default = raw.default or false
 
   local inheritedPermissions = self:getParentPermissions()
 
@@ -58,7 +70,7 @@ end
 ---@param permissionName string
 ---@return boolean
 function Group:hasPermission(permissionName)
-  return self.permissionsMap[permissionName] or false
+  return self.permissionsMap[permissionName] or self.permissionsMap["*"] or false
 end
 
 function Group:isDefault()
@@ -67,7 +79,7 @@ end
 
 ---@return Zen.Group?
 function Group:getParent()
-  return self.inherits and package.group:get(self.inherits) or nil
+  return self.inherits and package.group:getById(self.inherits) or nil
 end
 
 ---@private

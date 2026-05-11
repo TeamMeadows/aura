@@ -7,9 +7,12 @@ return {
   kind = "system",
   files = {
     dir = "common",
-    client = {
-      "menu/common",
-    },
+    -- client = {
+    --   "modules/menu/common",
+    -- },
+    -- shared = {
+    --   "modules/menu/shared"
+    -- },
     server = {
       "groups/class",
       "groups/common",
@@ -18,11 +21,13 @@ return {
       "users/common",
       "modules/class",
       "modules/common",
-      "modules/ban/module",
-      "modules/mute/module",
-      "modules/kick/module",
+    --   "modules/ban/module",
+    --   "modules/mute/module",
+    --   "modules/kick/module",
       "modules/noclip/module",
+
       "modules/command/module",
+    --   "modules/menu/server"
     }
   },
   dependencies = {
@@ -44,12 +49,28 @@ return {
       ["ban.kick_message"] = "You have been banned from the server.\n\nAdministrator: %s (%s)\nReason: %s\nUnban in: %s",
       ["never"] = "never",
       ["date"] = "%d.%m.%Y at %H:%M",
+
+      -- Menu
+      ["menu.home"] = "Homepage",
+      ["menu.players"] = "Players",
+      ["menu.groups"] = "Groups",
+      ["menu.bans"] = "Bans",
+      ["menu.logs"] = "Logs",
+      ["menu.settings"] = "Settings",
     },
     ru = {
       ["kicked"] = "Администратор %s (%s) кикнул вас с сервера по причине `%s`.",
       ["ban.kick_message"] = "Вы получили блокировку на сервере.\n\nАдминистратор: %s (%s)\nПричина: %s\nРазблокировка через: %s",
       ["never"] = "никогда",
       ["date"] = "%d.%m.%Y в %H:%M",
+
+      -- Menu
+      ["menu.home"] = "Домашняя страница",
+      ["menu.users"] = "Игроки",
+      ["menu.groups"] = "Группы",
+      ["menu.bans"] = "Блокировки",
+      ["menu.logs"] = "Логи",
+      ["menu.settings"] = "Настройки",
     }
   },
   configuration = {

@@ -18,6 +18,7 @@ package.users.database = MeadowsORM:create("zen_users")
   :column("expires_at", "datetime")
   :createdAt()
   :updatedAt()
+  :index("steam_id", false, true)
   :cache()
   :build()
 

@@ -48,7 +48,7 @@ local Group = package.group.database:entity(package, "Group")
 
 ---@param raw table
 function Group:init(raw)
-  super(self, raw)
+  self:super(raw)
 
   raw.default = raw.default or false
 

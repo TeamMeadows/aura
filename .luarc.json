@@ -5,7 +5,7 @@
     "../lib-meadows-orm",
     "../lib-meadows-ui",
     "../lib-cami",
-    "../system-libtimer"
+    "../lib-playertimerapi"
   ],
   "Lua.runtime.version": "LuaJIT",
   "Lua.runtime.nonstandardSymbol": [

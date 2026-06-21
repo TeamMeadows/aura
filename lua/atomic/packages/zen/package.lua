@@ -3,6 +3,7 @@ return {
   id = "team.meadows.zen",
   title = "Zen",
   description = "Admin system with CAMI compatibility",
+  icon = "https://github.com/TeamMeadows/zen/raw/develop/assets/logo.png",
   version = "1.0.0-alpha.1+development",
   kind = "system",
   files = {
@@ -40,7 +41,7 @@ return {
     },
     server = {
       ["team.meadows.orm"] = "^1.0.0",
-      ["team.meadows.libtimer"] = "^1.0.0-alpha.1"
+      ["team.meadows.playertimer-api"] = "^1.0.0-alpha.1"
     }
   },
   language = {

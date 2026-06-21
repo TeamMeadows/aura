@@ -4,8 +4,8 @@ local package = current()
 local CAMI = package:getDependency("io.glua.cami")
 ---@cast CAMI CAMI
 
-local LibTimer = package:getDependency("team.meadows.libtimer")
----@cast LibTimer LibTimer
+local PlayerTimerAPI = package:getDependency("team.meadows.playertimer-api")
+---@cast PlayerTimerAPI PlayerTimerAPI
 
 ---@type Zen.Group
 local Group = package:getClass("Group")

@@ -17,7 +17,7 @@ end
 ---@return Zen.User?
 function package.users:getBySteamId(steamid)
   local cache = self.database:getCache()
-  return cache:find("steamid", steamid)
+  return cache:find("steam_id", steamid)
 end
 
 ---@param player Player

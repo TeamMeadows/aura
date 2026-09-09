@@ -20,23 +20,19 @@ return {
       "groups/permissions",
       "users/class",
       "users/common",
+      "commands/class",
+      "commands/common",
       "modules/class",
       "modules/common",
     --   "modules/ban/module",
     --   "modules/mute/module",
     --   "modules/kick/module",
       "modules/noclip/module",
-
-      "modules/command/module",
-    --   "modules/menu/server"
     }
   },
   dependencies = {
-    client = {
-      ["team.meadows.ui"] = "^1.0.0"
-    },
     shared = {
-      atomic = "^1.0.0-alpha.3",
+      atomic = "^1.0.0-alpha.1",
       ["io.glua.cami"] = "*",
     },
     server = {

@@ -4,9 +4,10 @@ local package = current()
 ---@type Zen.CommandHandler
 local CommandHandler = package:getClass("CommandHandler")
 
-if (not package.commandHandlerInstance) then
+--if (not package.commandHandlerInstance) then
 	package.commandHandlerInstance = new(CommandHandler)
-end
+--end
+
 
 ---@param self Zen
 ---@param executor Player
@@ -39,9 +40,13 @@ end, "onDisable")
 concommand.Add("zen", function(executor, _, arguments)
 	local commandName = table.remove(arguments, 1)
 
+	-- todo add errors handling (notify player)
+
+	if (not commandName) then
+		return
+	end
+
 	async(function()
-		-- todo add errors handling (notify player)
 		local isOk, err = package.commandHandlerInstance:execute(executor, commandName, arguments)
-		print(isOk,err)
 	end)
 end)

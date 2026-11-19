@@ -18,11 +18,11 @@ function CommandHandler:execute(executor, commandName, rawArguments)
 
 	local permission = command:getPermission()
 
-	if (not package.group:playerHasAccess(executor, permission)) then
+	if (executor ~= NULL and not package.group:playerHasAccess(executor, permission)) then
 		return false, "no_permission"
 	end
 
-	local isOk, arguments = self:validateCommandArguments(command, rawArguments or {})
+	local isOk, arguments = self:validateCommandArguments(executor, command, rawArguments or {})
 
 	if (not isOk) then
 		---@cast arguments string
@@ -36,7 +36,6 @@ function CommandHandler:execute(executor, commandName, rawArguments)
 		return false, "unknown_error"
 	end
 
-	print(pcall(handle))
 	return handle()
 end
 
@@ -46,18 +45,80 @@ function CommandHandler:parseTextCommand(text)
 	todo()
 end
 
----@param argument any
+local playerNotFound = "player_not_found"
+---@type table<Atomic.Command.ArgumentKind, fun(input: string, executor: Player): boolean, Atomic.Command.ArgumentTypes?>
+local transformators = {
+	number = function(input)
+		local value = tonumber(input)
+		return value ~= nil, value == nil and "invalid_value" or value
+	end,
+	string = function(input)
+	  return true, input
+	end,
+	boolean = function(input)
+		return true, tobool(input)
+	end,
+	-- input examples
+	-- 6h5m
+	-- 12h30min
+	-- 1y
+	-- 300 (5 minutes)
+	-- permament (perm, perma) (alias of 0)
+	time = function(input)
+	end,
+	steamid = function(input)
+	end,
+	player = function(input, executor)
+		local inputLen = utf8.len(input)
+
+		if (input == "^") then
+			return true, { executor }
+		elseif (input == "*") then
+			return true, player.GetAll()
+		elseif (input:sub(1, 5):lower() == "steam") then
+			local player = player.GetBySteamID(input)
+			return player ~= nil, player or playerNotFound
+		elseif (input:sub(1, 1) == "7" and inputLen >= 17 and inputLen <= 21) then
+			local player = player.GetBySteamID64(input)
+			return player ~= nil, player or playerNotFound
+		end
+
+		local players = {}
+
+		local preparedInput = input:Trim():lower()
+		---@param player Player
+		for i, player in player.Iterator() do
+			local lower = player:Name():Trim():lower()
+
+			if (utf8.sub(lower, 1, inputLen) == preparedInput) then
+				players[#players + 1] = player
+			end
+		end
+
+		return #players > 0, #players == 0 and playerNotFound or players
+	end
+}
+
+---@param executor Player
+---@param argument string
 ---@param argumentType Atomic.Command.ArgumentKind
----@return boolean, string | Atomic.Command.ArgumentTypes
-local function prepareArgument(argument, argumentType)
-	return todo()
+---@return boolean, (Atomic.Command.ArgumentTypes | string)?
+local function transformArgument(executor, argument, argumentType)
+	local transformator = transformators[argumentType]
+
+	if (not transformator) then
+		return false, "unknown_argument_type"
+	end
+
+	return transformator(argument:Trim(), executor)
 end
 
 ---@private
+---@param executor Player
 ---@param command Atomic.Command
 ---@param rawArguments string[]
 ---@return boolean, string | table<string, Atomic.Command.ArgumentTypes> ?
-function CommandHandler:validateCommandArguments(command, rawArguments)
+function CommandHandler:validateCommandArguments(executor, command, rawArguments)
 	local arguments = {}
 
 	---@param argument Atomic.Command.Argument
@@ -72,7 +133,7 @@ function CommandHandler:validateCommandArguments(command, rawArguments)
 			return false, "missing_argument"
 		end
 
-		local isOk, result = prepareArgument(value, argument.kind)
+		local isOk, result = transformArgument(executor, value, argument.kind)
 
 		if (not isOk) then
 			---@cast result string

@@ -1,6 +1,5 @@
 ---@class Zen: Atomic.Package
 local package = current()
----@private
 package.users = package.users or {}
 
 local MeadowsORM = package:getDependency("team.meadows.orm")

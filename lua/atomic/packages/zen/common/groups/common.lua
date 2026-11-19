@@ -4,9 +4,6 @@ local package = current()
 local CAMI = package:getDependency("io.glua.cami")
 ---@cast CAMI CAMI
 
-local PlayerTimerAPI = package:getDependency("team.meadows.playertimer-api")
----@cast PlayerTimerAPI PlayerTimerAPI
-
 ---@type Zen.Group
 local Group = package:getClass("Group")
 
@@ -150,7 +147,6 @@ function package.group:playerHasAccess(player, permission)
   return groupTable:hasPermission(permission)
 end
 
---
 ---@class Player
 local Player = FindMetaTable("Player")
 

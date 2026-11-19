@@ -36,8 +36,7 @@ return {
       ["io.glua.cami"] = "*",
     },
     server = {
-      ["team.meadows.orm"] = "^1.0.0",
-      ["team.meadows.playertimer-api"] = "^1.0.0-alpha.1"
+      ["team.meadows.orm"] = "^1.0.0-alpha.3"
     }
   },
   language = {

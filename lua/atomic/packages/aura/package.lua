@@ -4,6 +4,8 @@ return {
   title = "Aura",
   description = "Admin system with CAMI compatibility",
   icon = "https://github.com/TeamMeadows/aura/raw/develop/assets/logo.png",
+  homepageUrl = "https://github.com/TeamMeadows/aura",
+  documentation = "https://github.com/TeamMeadows/aura/blob/master/README.md#developer-reference",
   version = "1.0.0-alpha.1+development",
   kind = "system",
   files = {
@@ -22,11 +24,9 @@ return {
     }
   },
   dependencies = {
-    shared = {
+    server = {
       atomic = "^1.0.0-alpha.1",
       ["io.glua.cami"] = "*",
-    },
-    server = {
       ["team.meadows.orm"] = "^1.0.0-alpha.3"
     }
   },

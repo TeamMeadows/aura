@@ -1,7 +1,7 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 
----@class Zen.CommandHandler: Atomic.Class
+---@class AuraAdmin.CommandHandler: Atomic.Class
 local CommandHandler = package:class("CommandHandler")
 
 ---@async

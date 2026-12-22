@@ -1,10 +1,10 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 
 local CAMI = package:getDependency("io.glua.cami")
 ---@cast CAMI CAMI
 
----@type Zen.Group
+---@type AuraAdmin.Group
 local Group = package:getClass("Group")
 
 ---@private
@@ -37,7 +37,7 @@ function package.group.isLoading()
   return package:getState("IsGroupsLoading") or false
 end
 
----@param group Zen.Group
+---@param group AuraAdmin.Group
 ---@param notifyCami? boolean @Default = `true`
 function package.group:register(group, notifyCami)
   local name = group:getName()
@@ -48,12 +48,12 @@ function package.group:register(group, notifyCami)
     CAMI:registerUsergroup({
       Name = name,
       Inherits = self:getNameById(group:getInherits()) or "user",
-      CAMI_Source = "Zen"
+      CAMI_Source = "Aura Admin Mod"
     })
   end
 end
 
----@param group Zen.Group
+---@param group AuraAdmin.Group
 ---@param notifyCami? boolean @Default = `true`
 function package.group:unregister(group, notifyCami)
   if (group:isDefault()) then
@@ -64,18 +64,18 @@ function package.group:unregister(group, notifyCami)
   self._storage[name] = nil
 
   if (notifyCami ~= false) then
-    CAMI:unregisterUsergroup(name, "Zen")
+    CAMI:unregisterUsergroup(name, "Aura Admin Mod")
   end
 end
 
 ---@param name string
----@return Zen.Group?
+---@return AuraAdmin.Group?
 function package.group:get(name)
   return self._storage[name]
 end
 
 ---@param id integer
----@return Zen.Group?
+---@return AuraAdmin.Group?
 function package.group:getById(id)
   local name = self._storageMap[id]
   return name and self._storage[name] or nil
@@ -106,10 +106,10 @@ function package.group:setUsergroup(player, usergroup, expiresAt, isInitial)
   -- 2. update database
   --  2.1 set expire at == NULL (if expireAt = nil)
   if (not isInitial) then
-    CAMI:signalUserGroupChanged(player, old, usergroup, "Zen")
+    CAMI:signalUserGroupChanged(player, old, usergroup, "Aura Admin Mod")
 
-    local zenUserId = player:getZenUserId()
-    local user = package.users:get(zenUserId)
+    local auraUserId = player:getAuraUserId()
+    local user = package.users:get(auraUserId)
 
     if (user) then
       user:setGroupId(group:getId())
@@ -117,8 +117,8 @@ function package.group:setUsergroup(player, usergroup, expiresAt, isInitial)
       if (expiresAt) then
         user:setExpiresAt(expiresAt)
       end
-    elseif (zenUserId ~= 0) then
-      package.logger:err("user `%s` (zenUserId %s) not found", player:SteamID(), zenUserId)
+    elseif (auraUserId ~= 0) then
+      package.logger:err("user `%s` (auraUserId %s) not found", player:SteamID(), auraUserId)
     end
   end
 
@@ -191,13 +191,13 @@ do
 end
 
 ---@param player Player
----@param user Zen.User
+---@param user AuraAdmin.User
 package:listen(function(self, player, user)
-  player:setZenUserId(user:getId())
+  player:setAuraUserId(user:getId())
 
   local groupName = self.group:getNameById(user:getGroupId())
 
   if (groupName) then
     self.group:setUsergroup(player, groupName, user:getExpiresAt(), true)
   end
-end, "Zen.OnUserLoaded")
+end, "Aura.OnUserLoaded")

@@ -1,19 +1,13 @@
 ---@type PackageMeta
 return {
-  id = "team.meadows.zen",
-  title = "Zen",
+  id = "team.meadows.aura",
+  title = "Aura",
   description = "Admin system with CAMI compatibility",
-  icon = "https://github.com/TeamMeadows/zen/raw/develop/assets/logo.png",
+  icon = "https://github.com/TeamMeadows/aura/raw/develop/assets/logo.png",
   version = "1.0.0-alpha.1+development",
   kind = "system",
   files = {
     dir = "common",
-    -- client = {
-    --   "modules/menu/common",
-    -- },
-    -- shared = {
-    --   "modules/menu/shared"
-    -- },
     server = {
       "groups/class",
       "groups/common",
@@ -24,9 +18,6 @@ return {
       "commands/common",
       "modules/class",
       "modules/common",
-    --   "modules/ban/module",
-    --   "modules/mute/module",
-    --   "modules/kick/module",
       "modules/noclip/module",
     }
   },
@@ -73,7 +64,7 @@ return {
     server = {
       chatCommandsEnabled = {
         default = true,
-        description = "Is Zen Admin mod will be watching chat for commands",
+        description = "Is Aura Admin mod will be watching chat for commands",
         type = "boolean",
       }
     }

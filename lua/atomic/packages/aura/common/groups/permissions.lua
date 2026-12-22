@@ -1,4 +1,4 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 package.group.permissions = {
   ---@private
@@ -9,7 +9,7 @@ package.group.permissions = {
 function package.group.permissions:register(permissionName)
 end
 
----@param self Zen
+---@param self AuraAdmin
 ---@param executor Player
 ---@param permissionName string
 ---@param callback fun(hasAccess: boolean, reason: string|nil)

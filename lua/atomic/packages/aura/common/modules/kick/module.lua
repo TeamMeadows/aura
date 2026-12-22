@@ -1,7 +1,7 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 
----@class Zen.KickModule: Zen.Module
+---@class AuraAdmin.KickModule: AuraAdmin.Module
 local KickModule = package.module:new("kick")
 
 ---@param executor Player

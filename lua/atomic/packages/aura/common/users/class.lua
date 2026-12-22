@@ -1,4 +1,4 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 package.users = package.users or {}
 
@@ -8,8 +8,8 @@ local MeadowsORM = package:getDependency("team.meadows.orm")
 local NOT_NULL = MeadowsORM.NOT_NULL
 local UNIQUE = MeadowsORM.UNIQUE
 
----@type MeadowsORM.TableInterface<Zen.User>
-package.users.database = MeadowsORM:create("zen_users")
+---@type MeadowsORM.TableInterface<AuraAdmin.User>
+package.users.database = MeadowsORM:create("aura_users")
   :id()
   :column("steam_id", "varchar(32)", NOT_NULL + UNIQUE)
   :column("nickname", "tinytext", NOT_NULL) -- todo implementation
@@ -21,7 +21,7 @@ package.users.database = MeadowsORM:create("zen_users")
   :cache()
   :build()
 
----@class Zen.User: MeadowsORM.Entity
+---@class AuraAdmin.User: MeadowsORM.Entity
 ---@field private id integer
 ---@field private steamid string
 ---@field private group string

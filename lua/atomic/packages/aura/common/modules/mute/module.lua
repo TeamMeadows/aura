@@ -1,7 +1,7 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 
----@class Zen.MuteModule: Zen.Module
+---@class AuraAdmin.MuteModule: AuraAdmin.Module
 local MuteModule = package.module:new("mute")
 
 function MuteModule.isMuted(player)

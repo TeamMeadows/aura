@@ -1,21 +1,21 @@
 <div align="center">
   <img src="assets/logo.png"/>
-  <h1 align="center">Zen Admin</h1>
+  <h1 align="center">Aura Admin</h1>
 
-  <img src="https://img.shields.io/github/actions/workflow/status/TeamMeadows/zen/build.yml">
-  <img src="https://img.shields.io/github/release/TeamMeadows/zen.svg">
-  <img src="https://img.shields.io/github/issues/TeamMeadows/zen.svg">
-  <img src="https://img.shields.io/github/license/TeamMeadows/zen.svg">
+  <img src="https://img.shields.io/github/actions/workflow/status/TeamMeadows/aura/build.yml">
+  <img src="https://img.shields.io/github/release/TeamMeadows/aura.svg">
+  <img src="https://img.shields.io/github/issues/TeamMeadows/aura.svg">
+  <img src="https://img.shields.io/github/license/TeamMeadows/aura.svg">
 
   [<kbd> <br> Download <br> </kbd>][Download] | [<kbd> <br> Getting Started <br> </kbd>][Getting Started] | [<kbd> <br> Documentation (DeepWiki) <br> </kbd>][Documentation]
 </div>
 
-[Download]: https://github.com/TeamMeadows/zen/releases/latest
-[Getting Started]: https://deepwiki.com/TeamMeadows/zen/1.2-quick-start-guide
-[Documentation]: https://deepwiki.com/TeamMeadows/zen/
+[Download]: https://github.com/TeamMeadows/aura/releases/latest
+[Getting Started]: https://deepwiki.com/TeamMeadows/aura/1.2-quick-start-guide
+[Documentation]: https://deepwiki.com/TeamMeadows/aura/
 
 > [!NOTE]
-> Zen Admin mod is currently under active development.
+> Aura Admin mod is currently under active development.
 > It is still very much a work in progress, and you really shouldn’t use it.
 
 <a href="https://github.com/TeamMeadows/atomic-framework">

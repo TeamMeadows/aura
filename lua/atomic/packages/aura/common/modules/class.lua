@@ -1,7 +1,7 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 
----@class Zen.Module
+---@class AuraAdmin.Module
 ---@field private name string
 local Module = package:class("Module")
 
@@ -15,7 +15,7 @@ function Module:getName()
   return self.name
 end
 
----@generic T: Zen.Module
+---@generic T: AuraAdmin.Module
 ---@param self T
 ---@param listener fun(module: T, ...): any
 function Module:listen(listener, eventName)

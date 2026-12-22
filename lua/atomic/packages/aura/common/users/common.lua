@@ -1,12 +1,12 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 
----@type Zen.User
+---@type AuraAdmin.User
 local User = package:getClass("User")
 
 --- Looks for user `in cache!`
 ---@param id integer
----@return Zen.User?
+---@return AuraAdmin.User?
 function package.users:get(id)
   local cache = self.database:getCache()
   return cache:get(id)
@@ -14,7 +14,7 @@ end
 
 --- Looks for user with steam id `in cache!`
 ---@param steamid string
----@return Zen.User?
+---@return AuraAdmin.User?
 function package.users:getBySteamId(steamid)
   local cache = self.database:getCache()
   return cache:find("steam_id", steamid)
@@ -70,7 +70,7 @@ package:listen(function(self, player)
       user:setNicknameInternal(nick)
     end
 
-    hook.Run("Zen.OnUserLoaded", player, user)
+    hook.Run("Aura.OnUserLoaded", player, user)
   end)
 end, "PlayerInitialSpawn")
 
@@ -87,7 +87,7 @@ package:listen(function(self, data)
 
   async(function()
     local cache = package.users.database:getCache()
-    local user = cache:get(player:getZenUserId())
+    local user = cache:get(player:getAuraUserId())
 
     if (not user) then
       return
@@ -108,19 +108,19 @@ package:listen(function(self, data)
 end, "player_changename")
 
 ---@class Player
----@field private _zenUserId integer
+---@field private _auraUserId integer
 local Player = FindMetaTable("Player")
 
 ---@return integer
-function Player:getZenUserId()
-  return self._zenUserId or 0
+function Player:getAuraUserId()
+  return self._auraUserId or 0
 end
 
 ---@param id integer
-function Player:setZenUserId(id)
-  if (self:getZenUserId() ~= 0) then
+function Player:setAuraUserId(id)
+  if (self:getAuraUserId() ~= 0) then
     return
   end
 
-  self._zenUserId = id
+  self._auraUserId = id
 end

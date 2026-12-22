@@ -1,13 +1,13 @@
 -- well, i think that i actually should bring this to Atomic Framework
 
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 ---@private
 package.module = {}
----@type table<string, Zen.Module>
+---@type table<string, AuraAdmin.Module>
 package.module.storage = {}
 package.module._eventHooked = {}
----@type table<string, fun(self: Zen.Module, ...)[]>
+---@type table<string, fun(self: AuraAdmin.Module, ...)[]>
 package.module.listeners = {}
 ---@type table<string, integer>
 package.module.listenersMap = {}
@@ -15,7 +15,7 @@ package.module.listenersMap = {}
 local Module = package:getClass("Module")
 
 ---@param name string
----@return Zen.Module
+---@return AuraAdmin.Module
 function package.module:new(name)
   local module = new(Module, name)
 
@@ -24,13 +24,13 @@ function package.module:new(name)
   return module
 end
 
----@return Zen.Module?
+---@return AuraAdmin.Module?
 function package.module:get(name)
   return self.storage[name]
 end
 
 ---@param eventName string
----@param module Zen.Module
+---@param module AuraAdmin.Module
 ---@vararg any
 ---@return any
 local function eventHandler(eventName, module, ...)
@@ -45,16 +45,16 @@ local function eventHandler(eventName, module, ...)
   end
 end
 
----@param module Zen.Module
+---@param module AuraAdmin.Module
 ---@param eventName string
 ---@return string
 local function getListenerId(module, eventName)
   return module:getName() .. ":" .. eventName
 end
 
----@param module Zen.Module
+---@param module AuraAdmin.Module
 ---@param eventName string
----@param listener fun(self: Zen.Module, ...)
+---@param listener fun(self: AuraAdmin.Module, ...)
 function package.module:listen(module, eventName, listener)
   self.listeners[eventName] = self.listeners[eventName] or {}
 
@@ -77,7 +77,7 @@ function package.module:listen(module, eventName, listener)
   self.listenersMap[id] = index
 end
 
----@param module Zen.Module
+---@param module AuraAdmin.Module
 ---@param eventName string
 function package.module:unlisten(module, eventName)
   local list = self.listeners[eventName]

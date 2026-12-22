@@ -1,8 +1,8 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 package.group = package.group or {
   ---@private
-  ---@type table<string, Zen.Group>
+  ---@type table<string, AuraAdmin.Group>
   _storage = {},
   ---@private
   ---@type table<integer, string>
@@ -15,7 +15,7 @@ local MeadowsORM = package:getDependency("team.meadows.orm")
 local NOT_NULL = MeadowsORM.NOT_NULL
 local UNIQUE = MeadowsORM.UNIQUE
 
-package.group.database = MeadowsORM:create("zen_group")
+package.group.database = MeadowsORM:create("aura_group")
   :id()
   :column("name", "varchar(32)", NOT_NULL + UNIQUE)
   :column("permissions", "json", NOT_NULL)
@@ -26,7 +26,7 @@ package.group.database = MeadowsORM:create("zen_group")
   :updatedAt()
   :build()
 
----@class Zen.Group: MeadowsORM.Entity
+---@class AuraAdmin.Group: MeadowsORM.Entity
 ---@field private id integer
 ---@field private default? boolean
 ---@field private name string
@@ -77,7 +77,7 @@ function Group:isDefault()
   return self.default or false
 end
 
----@return Zen.Group?
+---@return AuraAdmin.Group?
 function Group:getParent()
   return self.inherits and package.group:getById(self.inherits) or nil
 end

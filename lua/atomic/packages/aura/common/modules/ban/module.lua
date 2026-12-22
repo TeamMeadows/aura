@@ -1,4 +1,4 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 
 local MeadowsORM = package:getDependency("team.meadows.orm")
@@ -6,10 +6,10 @@ local MeadowsORM = package:getDependency("team.meadows.orm")
 
 local NOT_NULL = MeadowsORM.NOT_NULL
 
----@class Zen.BanModule: Zen.Module
+---@class AuraAdmin.BanModule: AuraAdmin.Module
 local BanModule = package.module:new("ban")
 
-BanModule.database = MeadowsORM:create("zen_bans")
+BanModule.database = MeadowsORM:create("aura_bans")
   :id()
   :column("target_id", "int", NOT_NULL)
   :column("admin_id", "int") -- can be ban from a server (id == nil)
@@ -23,7 +23,7 @@ BanModule.database = MeadowsORM:create("zen_bans")
   :updatedAt()
   :build()
 
----@class Zen.BanModule.Ban: MeadowsORM.Entity
+---@class AuraAdmin.BanModule.Ban: MeadowsORM.Entity
 ---@field getId fun(self): integer
 ---@field getTargetId fun(self): integer
 ---@field getAdminId fun(self): integer
@@ -71,9 +71,9 @@ function BanModule:saveBan(adminSteamId, targetSteamId, reason, time)
       },
       where = { -- TODO ДЖОИИИИИНЫЫЫ АЛООО
         -- мы не знаем короч где и какой айди крч
-        -- мы лишь можем запушить steamid (без zenid то-есть короч) а значит
+        -- мы лишь можем запушить steamid (без auraid то-есть короч) а значит
         -- нам надо делать джоин короч чтоб он сам admin_id и target_id подставил ну короч
-        -- нашёл нужные айдишники записей в zen_users по steamid пон и подставил короч
+        -- нашёл нужные айдишники записей в aura_users по steamid пон и подставил короч
         target_id = targetSteamId,
         admin_id = adminSteamId -- может быть nil и т.п (может быть сервером короч пон да)
       }
@@ -92,7 +92,7 @@ function BanModule:execute(executor, args)
 end
 
 ---@private
----@param _ Zen
+---@param _ AuraAdmin
 ---@param player Player
 function BanModule:checkIsPlayerBanned(_, player)
   local steamId = player:SteamID()

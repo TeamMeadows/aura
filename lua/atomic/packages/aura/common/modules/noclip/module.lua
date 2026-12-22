@@ -1,7 +1,7 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
 
----@class Zen.NoclipModule: Zen.Module
+---@class AuraAdmin.NoclipModule: AuraAdmin.Module
 local NoclipModule = package.module:new("noclip")
 
 ---@param executor Player

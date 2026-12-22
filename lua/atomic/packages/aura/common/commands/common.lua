@@ -1,15 +1,15 @@
----@class Zen: Atomic.Package
+---@class AuraAdmin: Atomic.Package
 local package = current()
+local logger = package:getLogger()
 
----@type Zen.CommandHandler
+---@type AuraAdmin.CommandHandler
 local CommandHandler = package:getClass("CommandHandler")
 
 --if (not package.commandHandlerInstance) then
 	package.commandHandlerInstance = new(CommandHandler)
 --end
 
-
----@param self Zen
+---@param self AuraAdmin
 ---@param executor Player
 ---@param text string
 package:listen(function(self, executor, text)
@@ -31,13 +31,13 @@ package:listen(function(self, executor, text)
 end, "PlayerSay")
 
 package:listen(function(self)
-	concommand.Remove("zen")
+	concommand.Remove("aura")
 end, "onDisable")
 
 ---@param executor Player
 ---@param commandName string
 ---@param arguments string[]
-concommand.Add("zen", function(executor, _, arguments)
+concommand.Add("aura", function(executor, _, arguments)
 	local commandName = table.remove(arguments, 1)
 
 	-- todo add errors handling (notify player)
@@ -48,5 +48,9 @@ concommand.Add("zen", function(executor, _, arguments)
 
 	async(function()
 		local isOk, err = package.commandHandlerInstance:execute(executor, commandName, arguments)
+
+		if (not isOk) then
+			logger:err("an error occured while executing command '%s': %s", commandName, err or "n/a")
+		end
 	end)
 end)

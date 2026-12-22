@@ -11,13 +11,15 @@ return {
   files = {
     dir = "common",
     server = {
-      "groups/class",
-      "groups/common",
-      "groups/permissions",
-      "users/class",
-      "users/common",
-      "commands/class",
-      "commands/common",
+      "core/groups/class",
+      "core/groups/common",
+      "core/groups/permissions",
+      "core/users/class",
+      "core/users/common",
+      "core/commands/help",
+      "core/commands/conf",
+      "core/commands/class",
+      "core/commands/common",
       "modules/class",
       "modules/common",
       "modules/noclip/module",
@@ -58,15 +60,6 @@ return {
       ["menu.bans"] = "Блокировки",
       ["menu.logs"] = "Логи",
       ["menu.settings"] = "Настройки",
-    }
-  },
-  configuration = {
-    server = {
-      chatCommandsEnabled = {
-        default = true,
-        description = "Is Aura Admin mod will be watching chat for commands",
-        type = "boolean",
-      }
     }
   }
 }

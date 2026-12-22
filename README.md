@@ -41,7 +41,7 @@ Aura Admin provides a few convenient commands out of the box.
 ### conf
 The `conf` command allows you to manage the configuration of installed packages.
 ```sh
-] aura conf team.meadows.chatCommandsEnabled true
+] aura conf team.meadows.aura chatCommandsEnabled true
 ```
 
 ### help

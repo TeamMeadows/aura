@@ -39,12 +39,6 @@ function CommandHandler:execute(executor, commandName, rawArguments)
 	return handle()
 end
 
----@param text string
----@return boolean, string | string[]
-function CommandHandler:parseTextCommand(text)
-	todo()
-end
-
 local playerNotFound = "player_not_found"
 ---@type table<Atomic.Command.ArgumentKind, fun(input: string, executor: Player): boolean, Atomic.Command.ArgumentTypes?>
 local transformators = {

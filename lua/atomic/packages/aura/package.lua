@@ -29,7 +29,8 @@ return {
     server = {
       atomic = "^1.0.0-alpha.1",
       ["io.glua.cami"] = "*",
-      ["team.meadows.orm"] = "^1.0.0-alpha.3"
+      ["team.meadows.orm"] = "^1.0.0-alpha.3",
+      ["team.meadows.notification-api"] = "^1.0.0",
     }
   },
   language = {

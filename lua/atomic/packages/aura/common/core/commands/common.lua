@@ -2,6 +2,9 @@
 local package = current()
 local logger = package:getLogger()
 
+local NotificationAPI = package:getDependency("team.meadows.notification-api")
+---@cast NotificationAPI Meadows.NotificationAPI
+
 ---@type AuraAdmin.CommandHandler
 local CommandHandler = package:getClass("CommandHandler")
 
@@ -16,8 +19,6 @@ concommand.Add("aura", function(executor, _, arguments)
 
 	local commandName = table.remove(arguments, 1)
 	---@cast commandName string
-
-	-- todo add errors handling (notify player)
 
 	if (not commandName) then
 		-- if executor didn't provide a command
@@ -38,10 +39,10 @@ concommand.Add("aura", function(executor, _, arguments)
 		local isOk, err = package.commandHandlerInstance:execute(executor, commandName, arguments)
 
 		if (not isOk) then
-			print(("an error occured while executing command '%s': %s"):format(commandName, err or "n/a"))
+			NotificationAPI:sendNotification(executor, package:getPhrase(executor, err or "unknown error"))
 		end
 	end)
-end)
+end, nil, nil, FCVAR_UNREGISTERED)
 
 package:listen(function(self)
 	concommand.Remove("aura")

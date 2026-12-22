@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/logo.png"/>
+  <img src=".github/assets/logo.png"/>
   <h1 align="center">Aura Admin</h1>
 
   <img src="https://img.shields.io/github/actions/workflow/status/TeamMeadows/aura/build.yml">
